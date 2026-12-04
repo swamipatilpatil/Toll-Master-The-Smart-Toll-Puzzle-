@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toll Master — The Smart Toll Puzzle (DSA)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-light: #273449;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --orange: #f97316;
+      --green: #22c55e;
+      --green-dark: #15803d;
+      --blue: #3b82f6;
+      --purple: #a855f7;
+      --yellow: #eab308;
+      --red: #ef4444;
+      --road: #374151;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #172554 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px;
+    }
+
+    .container { max-width: 1280px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 10px;
+      letter-spacing: 0.5px;
+      font-size: 1.15rem;
+    }
+    .brand-sub { color: var(--muted); font-size: 0.88rem; }
+
+    .level-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--panel-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { border-color: var(--blue); }
+    .tab-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 980px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Toll Plaza Visual Arena */
+    .plaza {
+      background: linear-gradient(180deg, #0ea5e9 0%, #38bdf8 34%, #22c55e 34%, #16a34a 100%);
+      border-radius: 12px;
+      padding: 16px;
+      border: 2px solid #0284c7;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .plaza-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .waiting-bay {
+      background: rgba(15, 23, 42, 0.88);
+      border: 2px dashed #facc15;
+      border-radius: 10px;
+      padding: 10px 14px;
+      min-width: 260px;
+      flex: 1;
+    }
+    .waiting-bay-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fde047;
+      margin-bottom: 8px;
+    }
+
+    .stats-pill {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 8px 14px;
+      display: flex;
+      gap: 16px;
+      font-size: 0.85rem;
+    }
+    .stats-pill strong { color: #38bdf8; }
+
+    .road-strip {
+      background: var(--road);
+      border-top: 4px solid #e2e8f0;
+      border-bottom: 4px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1.5fr auto 0.9fr;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+    @media (max-width: 720px) {
+      .road-strip { grid-template-columns: 1fr; }
+    }
+
+    .zone-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      letter-spacing: 0.7px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .vehicle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 58px;
+      align-items: center;
+    }
+
+    .veh {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      border: 2px solid transparent;
+      transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+      position: relative;
+    }
+    .veh:hover { transform: translateY(-2px); }
+    .veh.small {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: #fff;
+      min-width: 66px;
+    }
+    .veh.long {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #111827;
+      min-width: 96px;
+    }
+    .veh.exited {
+      background: rgba(34, 197, 94, 0.22);
+      border: 1px solid #22c55e;
+      color: #bbf7d0;
+      cursor: default;
+      min-width: 58px;
+      padding: 5px 9px;
+      font-size: 0.82rem;
+    }
+    .veh.selected {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px #f97316, 0 6px 14px rgba(0,0,0,0.45);
+      transform: translateY(-3px);
+    }
+    .veh.locked {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .veh-sub {
+      font-size: 0.68rem;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    .toll-booth {
+      background: #1e293b;
+      border: 2px solid #f97316;
+      border-radius: 10px;
+      padding: 10px 14px;
+      text-align: center;
+      min-width: 150px;
+    }
+    .booth-cap {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #fdba74;
+      margin-bottom: 6px;
+    }
+    .cap-bar {
+      display: flex;
+      gap: 4px;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+    .cap-unit {
+      width: 28px;
+      height: 10px;
+      border-radius: 4px;
+      background: #334155;
+    }
+    .cap-unit.filled { background: #22c55e; }
+    .cap-unit.over { background: #ef4444; }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: filter 0.15s, transform 0.1s;
+    }
+    .btn:hover { filter: brightness(1.1); }
+    .btn:active { transform: scale(0.98); }
+    .btn-go { background: #22c55e; color: #052e16; width: 100%; font-size: 1rem; }
+    .btn-undo { background: #eab308; color: #422006; }
+    .btn-hint { background: #a855f7; color: #fff; }
+    .btn-blue { background: #3b82f6; color: #fff; }
+    .btn-red { background: #ef4444; color: #fff; }
+    .btn-slate { background: #475569; color: #fff; }
+
+    .controls-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .banner-msg {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      background: var(--panel-light);
+    }
+    .banner-msg.ok { border-color: #22c55e; background: rgba(34,197,94,0.14); color: #bbf7d0; }
+    .banner-msg.err { border-color: #ef4444; background: rgba(239,68,68,0.16); color: #fecaca; }
+    .banner-msg.win {
+      border-color: #facc15;
+      background: linear-gradient(135deg, rgba(34,197,94,0.25), rgba(234,179,8,0.22));
+      color: #fef08a;
+      font-size: 1rem;
+    }
+
+    /* Stack & Greedy Panels */
+    .stack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 200px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .stack-item {
+      background: var(--panel-light);
+      border-left: 4px solid #eab308;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 0.83rem;
+      display: flex;
+      justify-content: space-between;
+    }
+    .stack-item.top { border-left-color: #f97316; background: #334155; }
+
+    /* CRUD Section */
+    .crud-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .crud-box {
+      background: var(--panel-light);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .crud-box h4 {
+      font-size: 0.82rem;
+      color: #93c5fd;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .form-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    input, select {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-size: 0.85rem;
+    }
+    input[type="number"] { width: 84px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td {
+      text-align: left;
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; }
+
+    .log-box {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: Consolas, monospace;
+      font-size: 0.8rem;
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      color: #cbd5e1;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">TOLL MASTER</div>
+        <div>
+          <div style="font-weight:700;">Game 7: The Smart Toll Puzzle</div>
+          <div class="brand-sub">C Linked-List Queue (FIFO) + Linked-List Undo Stack (LIFO) + Greedy</div>
+        </div>
+      </div>
+      <div class="level-tabs">
+        <button class="tab-btn" id="lvl1Btn" onclick="setLevel(1)">Level 1: Basic</button>
+        <button class="tab-btn" id="lvl2Btn" onclick="setLevel(2)">Level 2: Strategy</button>
+        <button class="tab-btn" id="lvl3Btn" onclick="setLevel(3)">Level 3: Strict FIFO</button>
+        <button class="tab-btn" onclick="resetGame()" style="background:#334155;">Restart Round</button>
+      </div>
+    </header>
+
+    <div id="statusBanner" class="banner-msg">Select 1 Small (1u), 2 Small (2u), or 1 Long pass (2u), then click GO!</div>
+
+    <div class="main-grid">
+      <!-- Left: Visual Plaza + CRUD -->
+      <div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-title">
+            <span>Live Toll Plaza</span>
+            <span id="ruleBadge" style="font-size:0.78rem;color:#38bdf8;"></span>
+          </div>
+
+          <div class="plaza">
+            <div class="plaza-top">
+              <div class="waiting-bay">
+                <div class="waiting-bay-header">
+                  <span>WAITING AREA (Long Pass 1 &rarr; Needs Pass 2)</span>
+                  <span id="waitLimitLabel">0</span>
+                </div>
+                <div class="vehicle-row" id="waitingRow"></div>
+              </div>
+              <div class="stats-pill">
+                <div>Round: <strong id="roundVal">0</strong></div>
+                <div>Best: <strong id="bestVal">0</strong></div>
+                <div>Score: <strong id="scoreVal">-</strong></div>
+              </div>
+            </div>
+
+            <div class="road-strip">
+              <div>
+                <div class="zone-label">Queue (FIFO: Front &rarr; Rear)</div>
+                <div class="vehicle-row" id="queueRow"></div>
+              </div>
+
+              <div class="toll-booth">
+                <div class="booth-cap">TOLL GATE (<span id="selectedUnits">0</span>/2 units)</div>
+                <div class="cap-bar">
+                  <div class="cap-unit" id="capU1"></div>
+                  <div class="cap-unit" id="capU2"></div>
+                </div>
+                <button class="btn btn-go" onclick="submitGo()">GO!</button>
+              </div>
+
+              <div>
+                <div class="zone-label">Exited (<span id="exitedCount">0</span>)</div>
+                <div class="vehicle-row" id="exitedRow"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <button class="btn btn-undo" onclick="doUndo()">Undo (Stack POP)</button>
+            <button class="btn btn-hint" onclick="getHint()">Greedy Hint</button>
+            <button class="btn btn-blue" onclick="runGreedyDemo()">Greedy Auto-Solve Compare</button>
+            <button class="btn btn-slate" onclick="loadPreset()">Load PDF Preset (S1,L2,S3,L4,S5,S6)</button>
+          </div>
+        </div>
+
+        <!-- CRUD Panel -->
+        <div class="card">
+          <div class="card-title">
+            <span>Vehicle Queue Management (CRUD)</span>
+            <span style="font-size:0.76rem;color:var(--muted);">Modifies initial &amp; live queue</span>
+          </div>
+
+          <div class="crud-grid">
+            <div class="crud-box">
+              <h4>Create (Enqueue)</h4>
+              <div class="form-row">
+                <select id="createType">
+                  <option value="1">Small (1u, 1 pass)</option>
+                  <option value="2">Long (2u, 2 passes)</option>
+                </select>
+                <input type="number" id="createId" placeholder="Auto ID" min="1" />
+                <button class="btn btn-blue" onclick="crudCreate()">Enqueue</button>
+              </div>
+            </div>
+
+            <div class="crud-box">
+              <h4>Update Type by ID</h4>
+              <div class="form-row">
+                <input type="number" id="updateId" placeholder="ID" min="1" />
+                <select id="updateType">
+                  <option value="1">Small</option>
+                  <option value="2">Long</option>
+                </select>
+                <button class="btn btn-undo" onclick="crudUpdate()">Update</button>
+              </div>
+            </div>
+
+            <div class="crud-box">
+              <h4>Delete / Dequeue</h4>
+              <div class="form-row">
+                <input type="number" id="deleteId" placeholder="ID" min="1" />
+                <button class="btn btn-red" onclick="crudDeleteById()">Delete ID</button>
+                <button class="btn btn-slate" onclick="crudDequeueFront()">Dequeue Front</button>
+              </div>
+            </div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Pos</th>
+                <th>Vehicle</th>
+                <th>Type</th>
+                <th>Gate Units</th>
+                <th>Remaining Passes</th>
+                <th>Quick Actions</th>
+              </tr>
+            </thead>
+            <tbody id="crudTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Right: Undo Stack + Greedy + Tests -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div class="card-title">
+            <span>Undo Stack (LIFO)</span>
+            <span id="stackSizeLabel" style="font-size:0.78rem;color:#fde047;">0 snapshots</span>
+          </div>
+          <div class="stack-list" id="undoStackList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Greedy Optimizer &amp; Simulation</span>
+          </div>
+          <div id="greedySummary" style="font-size:0.86rem;color:#cbd5e1;line-height:1.5;"></div>
+          <div id="greedyLog" class="log-box" style="display:none;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>C Automated Test Suite</span>
+            <button class="btn btn-blue" style="padding:5px 10px;font-size:0.78rem;" onclick="runTests()">Run 23 Tests</button>
+          </div>
+          <div id="testLog" class="log-box">Click "Run 23 Tests" to execute the C Queue, Stack, CRUD, and Greedy verification suite.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let state = null;
+    let selected = []; // [{zone: 1|2, index: 0-based, units: 1|2, code: 'S#1'}]
+
+    async function api(path, method = 'GET', body = null) {
+      const opts = { method, headers: { 'Content-Type': 'application/json' } };
+      if (body !== null) opts.body = JSON.stringify(body);
+      const res = await fetch(path, opts);
+      return await res.json();
+    }
+
+    function setBanner(msg, type = '') {
+      const el = document.getElementById('statusBanner');
+      el.textContent = msg;
+      el.className = 'banner-msg' + (type ? ' ' + type : '');
+    }
+
+    function isSelected(zone, index) {
+      return selected.some(s => s.zone === zone && s.index === index);
+    }
+
+    function toggleSelect(zone, index, units, code) {
+      if (state && state.won) return;
+      const existingIdx = selected.findIndex(s => s.zone === zone && s.index === index);
+      if (existingIdx >= 0) {
+        selected.splice(existingIdx, 1);
+      } else {
+        if (selected.length >= 2) selected.shift();
+        selected.push({ zone, index, units, code });
+      }
+      renderSelection();
+    }
+
+    function renderSelection() {
+      const units = selected.reduce((a, b) => a + b.units, 0);
+      document.getElementById('selectedUnits').textContent = units;
+      const u1 = document.getElementById('capU1');
+      const u2 = document.getElementById('capU2');
+      u1.className = 'cap-unit' + (units >= 1 ? (units > 2 ? ' over' : ' filled') : '');
+      u2.className = 'cap-unit' + (units >= 2 ? (units > 2 ? ' over' : ' filled') : '');
+
+      document.querySelectorAll('.veh[data-zone]').forEach(el => {
+        const z = Number(el.dataset.zone);
+        const i = Number(el.dataset.index);
+        el.classList.toggle('selected', isSelected(z, i));
+      });
+    }
+
+    function renderState(s) {
+      state = s;
+      selected = selected.filter(p => {
+        if (p.zone === 1) return p.index < s.queue.length;
+        return p.index < s.waiting.length;
+      });
+
+      [1, 2, 3].forEach(l => {
+        document.getElementById('lvl' + l + 'Btn').classList.toggle('active', s.level === l);
+      });
+
+      const rules = {
+        1: 'Free selection from Queue & Waiting Area',
+        2: 'Free selection — aim for Greedy Optimal rounds',
+        3: 'Strict FIFO (front only / adjacent Smalls) + Waiting Limit 2'
+      };
+      document.getElementById('ruleBadge').textContent = rules[s.level] || '';
+
+      document.getElementById('roundVal').textContent = s.round;
+      document.getElementById('bestVal').textContent = s.bestRounds;
+      document.getElementById('scoreVal').textContent = s.won ? s.score + '/1000' : '-';
+
+      const waitLimitText = s.level === 3 ? `${s.waiting.length} / ${s.waitingLimit} max` : `${s.waiting.length} waiting`;
+      document.getElementById('waitLimitLabel').textContent = waitLimitText;
+
+      // Queue
+      const qRow = document.getElementById('queueRow');
+      qRow.innerHTML = '';
+      if (s.queue.length === 0) {
+        qRow.innerHTML = '<span style="color:#cbd5e1;font-size:0.85rem;">[Queue Empty]</span>';
+      } else {
+        s.queue.forEach((v, idx) => {
+          const div = document.createElement('div');
+          const locked = (s.level === 3 && idx > 1);
+          div.className = `veh ${v.type === 1 ? 'small' : 'long'}${locked ? ' locked' : ''}`;
+          div.dataset.zone = 1;
+          div.dataset.index = idx;
+          div.innerHTML = `<span>${v.code}</span><span class="veh-sub">${v.units}u &bull; ${v.passes}p</span>`;
+          div.onclick = () => toggleSelect(1, idx, v.units, v.code);
+          qRow.appendChild(div);
+        });
+      }
+
+      // Waiting Area
+      const wRow = document.getElementById('waitingRow');
+      wRow.innerHTML = '';
+      if (s.waiting.length === 0) {
+        wRow.innerHTML = '<span style="color:#94a3b8;font-size:0.82rem;">[Empty — Long vehicles stop here after Pass 1]</span>';
+      } else {
+        s.waiting.forEach((v, idx) => {
+          const div = document.createElement('div');
+          div.className = 'veh long';
+          div.dataset.zone = 2;
+          div.dataset.index = idx;
+          div.innerHTML = `<span>${v.code}</span><span class="veh-sub">Pass 2 &bull; 2u</span>`;
+          div.onclick = () => toggleSelect(2, idx, v.units, v.code);
+          wRow.appendChild(div);
+        });
+      }
+
+      // Exited
+      document.getElementById('exitedCount').textContent = s.exited.length;
+      const eRow = document.getElementById('exitedRow');
+      eRow.innerHTML = '';
+      if (s.exited.length === 0) {
+        eRow.innerHTML = '<span style="color:#94a3b8;font-size:0.82rem;">[None]</span>';
+      } else {
+        s.exited.forEach(v => {
+          const div = document.createElement('div');
+          div.className = 'veh exited';
+          div.textContent = v.code;
+          eRow.appendChild(div);
+        });
+      }
+
+      // Undo Stack
+      document.getElementById('stackSizeLabel').textContent = `${s.undoStack.length} snapshot(s)`;
+      const stList = document.getElementById('undoStackList');
+      stList.innerHTML = '';
+      if (s.undoStack.length === 0) {
+        stList.innerHTML = '<div style="color:var(--muted);font-size:0.84rem;">[EMPTY] Make a move to push onto the Undo Stack.</div>';
+      } else {
+        s.undoStack.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'stack-item' + (idx === 0 ? ' top' : '');
+          div.innerHTML = `<span>${idx === 0 ? '[TOP] ' : ''}Round ${item.round + 1}: <strong>${item.move}</strong></span><span style="color:var(--muted);">LIFO</span>`;
+          stList.appendChild(div);
+        });
+      }
+
+      // CRUD Table
+      const tbody = document.getElementById('crudTableBody');
+      tbody.innerHTML = '';
+      if (s.queue.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Queue is empty. Use Enqueue or Load PDF Preset above.</td></tr>';
+      } else {
+        s.queue.forEach((v, idx) => {
+          const tr = document.createElement('tr');
+          const toggleType = v.type === 1 ? 2 : 1;
+          const toggleLabel = v.type === 1 ? 'Make Long' : 'Make Small';
+          tr.innerHTML = `
+            <td>${idx + 1}</td>
+            <td><strong>${v.code}</strong></td>
+            <td>${v.typeName}</td>
+            <td>${v.units}u</td>
+            <td>${v.passes}</td>
+            <td>
+              <button class="btn btn-undo" style="padding:4px 8px;font-size:0.75rem;" onclick="quickUpdate(${v.id}, ${toggleType})">${toggleLabel}</button>
+              <button class="btn btn-red" style="padding:4px 8px;font-size:0.75rem;" onclick="quickDelete(${v.id})">Delete</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Greedy Summary
+      document.getElementById('greedySummary').innerHTML =
+        `Remaining Small: <strong>${s.smallCount}</strong> | Long (in queue): <strong>${s.longCount}</strong><br>` +
+        `Free Selection Optimal (&lceil;S/2&rceil; + 2L): <strong>${s.freeOptimal} rounds</strong><br>` +
+        `Strict FIFO Optimal (Wait Limit 2): <strong>${s.fifoOptimal} rounds</strong>`;
+
+      if (s.won) {
+        setBanner(`CONGRATULATIONS! All ${s.exited.length} vehicles exited in ${s.round} rounds (Best: ${s.bestRounds}, Score: ${s.score}/1000).`, 'win');
+      }
+
+      renderSelection();
+    }
+
+    async function refresh() {
+      const s = await api('/api/state');
+      renderState(s);
+    }
+
+    async function setLevel(lvl) {
+      selected = [];
+      const res = await api('/api/game/level', 'POST', { level: lvl });
+      renderState(res.state);
+      setBanner(res.message, res.ok ? 'ok' : 'err');
+    }
+
+    async function resetGame() {
+      selected = [];
+      const res = await api('/api/game/reset', 'POST', {});
+      renderState(res.state);
+      setBanner(res.message, 'ok');
+    }
+
+    async function loadPreset() {
+      selected = [];
+      const res = await api('/api/crud/preset', 'POST', {});
+      renderState(res.state);
+      setBanner(res.message, 'ok');
+    }
+
+    async function submitGo() {
+      if (selected.length === 0) {
+        setBanner('Select 1 or 2 vehicles from Queue / Waiting Area first!', 'err');
+        return;
+      }
+      const res = await api('/api/game/go', 'POST', {
+        picks: selected.map(s => ({ zone: s.zone, index: s.index }))
+      });
+      if (res.ok) selected = [];
+      renderState(res.state);
+      if (!res.state.won) {
+        setBanner(res.message, res.ok ? 'ok' : 'err');
+      }
+    }
+
+    async function doUndo() {
+      selected = [];
+      const res = await api('/api/game/undo', 'POST', {});
+      renderState(res.state);
+      setBanner(res.message, res.ok ? 'ok' : 'err');
+    }
+
+    async function getHint() {
+      const res = await api('/api/game/hint');
+      setBanner(res.hint, 'ok');
+    }
+
+    async function runGreedyDemo() {
+      const res = await api('/api/greedy/demo');
+      const box = document.getElementById('greedyLog');
+      box.style.display = 'block';
+      box.textContent = res.log;
+    }
+
+    async function crudCreate() {
+      const type = Number(document.getElementById('createType').value);
+      const idVal = document.getElementById('createId').value;
+      const id = idVal ? Number(idVal) : 0;
+      const res = await api('/api/crud/create', 'POST', { type, id });
+      document.getElementById('createId').value = '';
+      renderState(res.state);
+      setBanner(res.message, res.ok ? 'ok' : 'err');
+    }
+
+    async function crudUpdate() {
+      const id = Number(document.getElementById('updateId').value);
+      const type = Number(document.getElementById('updateType').value);
+      if (!id) { setBanner('Enter a valid Vehicle ID to update.', 'err'); return; }
+      const res = await api('/api/crud/update', 'POST', { id, type });
+      renderState(res.state);
+      setBanner(res.message, res.ok ? 'ok' : 'err');
+    }
+
+    async function quickUpdate(id, type) {
+      const res = await api('/api/crud/update', 'POST', { id, type });
+      renderState(res.state);
+      setBanner(res.message, res.ok ? 'ok' : 'err');
+    }
+
+    async function crudDeleteById() {
+      const id = Number(document.getElementById('deleteId').value);
+      if (!id) { setBanner('Enter a valid Vehicle ID to delete.', 'err'); return; }
+      const res = await api('/api/crud/delete', 'POST', { mode: 'id', id });
+      document.getElementById('deleteId').value = '';
+      renderState(res.state);
+      setBanner(res.message, res.ok ? 'ok' : 'err');
+    }
+
+    async function quickDelete(id) {
+      const res = await api('/api/crud/delete', 'POST', { mode: 'id', id });
+      renderState(res.state);
+      setBanner(res.message, res.ok ? 'ok' : 'err');
+    }
+
+    async function crudDequeueFront() {
+      const res = await api('/api/crud/delete', 'POST', { mode: 'front', id: 0 });
+      renderState(res.state);
+      setBanner(res.message, res.ok ? 'ok' : 'err');
+    }
+
+    async function runTests() {
+      const res = await api('/api/tests');
+      document.getElementById('testLog').textContent = res.output;
+    }
+
+    refresh();
+  </script>
+</body>
+</html>
